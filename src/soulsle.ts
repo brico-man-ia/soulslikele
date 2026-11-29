@@ -106,6 +106,7 @@ export function loadDailyState(): DailyState {
         Math.max(0, Math.round(Number(a.bossDamagePercent) || 0))
       ),
       victory: Boolean(a.victory),
+      noHit: Boolean(a.noHit),
       durationSec: Math.max(0, Number(a.durationSec) || 0),
       estusLeft: Math.max(0, Math.round(Number(a.estusLeft) || 0)),
     }));
@@ -133,7 +134,8 @@ export function recordAttempt(
   bossDamagePercent: number,
   victory: boolean,
   durationSec: number,
-  estusLeft: number
+  estusLeft: number,
+  noHit = false
 ): DailyState {
   const clampedPct = victory
     ? 100
@@ -143,6 +145,7 @@ export function recordAttempt(
     attemptNumber: state.attempts.length + 1,
     bossDamagePercent: clampedPct,
     victory,
+    noHit: victory && noHit,
     durationSec: Math.max(0, Math.round(durationSec)),
     estusLeft: Math.max(0, Math.round(estusLeft)),
   };
@@ -182,9 +185,15 @@ export function buildShareText(state: DailyState): string {
     0
   );
 
-  const headline = state.won
-    ? '⚔️ ¡He vencido al jefe del día en Soulslikele!'
-    : '💀 He caído ante el jefe del día en Soulslikele...';
+  const keyAttempt =
+    state.attempts.find((a) => a.victory) ?? state.attempts[state.attempts.length - 1];
+  const isNoHitWin = Boolean(state.won && keyAttempt?.noHit);
+
+  const headline = isNoHitWin
+    ? '✨ ¡NO-HIT! ¡He vencido sin recibir daño al jefe del día en Soulslikele!'
+    : state.won
+      ? '⚔️ ¡He vencido al jefe del día en Soulslikele!'
+      : '💀 He caído ante el jefe del día en Soulslikele...';
 
   const summaryHeader = state.won
     ? `Soulslikele #${state.dayNumber} — ${state.bossName} (${totalAttempts}/${state.maxAttempts} intentos)`
@@ -195,11 +204,10 @@ export function buildShareText(state: DailyState): string {
   for (const attempt of state.attempts) {
     const icon = attempt.victory ? '🏆' : '💀';
     const bar = buildProgressBar(attempt.bossDamagePercent);
-    lines.push(`${attempt.attemptNumber}. ${icon} ${bar} ${attempt.bossDamagePercent}%`);
+    const suffix = attempt.victory && attempt.noHit ? ' ✨ NO-HIT' : '';
+    lines.push(`${attempt.attemptNumber}. ${icon} ${bar} ${attempt.bossDamagePercent}%${suffix}`);
   }
 
-  const keyAttempt =
-    state.attempts.find((a) => a.victory) ?? state.attempts[state.attempts.length - 1];
   if (keyAttempt) {
     lines.push('');
     lines.push(

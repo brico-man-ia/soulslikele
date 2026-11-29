@@ -39,6 +39,7 @@ class SoulsLeGame {
   private lastTime = performance.now();
 
   private lastPlayerHitId = -1;
+  private hitsTaken = 0;
   private consumedBossHitIds = new Set<number>();
   private isPointerLocked = false;
   private menuOrbitAngle = 0;
@@ -112,6 +113,7 @@ class SoulsLeGame {
     this.boss.reset();
     this.attemptElapsed = 0;
     this.lastPlayerHitId = -1;
+    this.hitsTaken = 0;
     this.consumedBossHitIds.clear();
     this.shakeIntensity = 0;
     this.hitstopTimer = 0;
@@ -661,6 +663,9 @@ class SoulsLeGame {
             );
           } else if (result.blocked || result.damaged) {
             this.consumedBossHitIds.add(bHit.hitId);
+            if (result.damaged) {
+              this.hitsTaken += 1;
+            }
             const hitPos = new THREE.Vector3(
               this.player.position.x,
               1.3,
@@ -722,12 +727,14 @@ class SoulsLeGame {
   }
 
   private handleVictory(): void {
+    const isNoHit = this.hitsTaken === 0;
     this.daily = recordAttempt(
       this.daily,
       100,
       true,
       this.attemptElapsed,
-      this.player.estus
+      this.player.estus,
+      isNoHit
     );
     this.phase = 'victory';
     this.lockedOn = false;
@@ -736,9 +743,10 @@ class SoulsLeGame {
     this.syncHUD();
 
     const attemptNum = this.daily.attempts.length;
+    const noHitTag = isNoHit ? ' · ✨ ¡NO-HIT!' : '';
     this.ui.showBanner(
       'victory',
-      `${this.boss.name} derrotado en el intento ${attemptNum}/${this.daily.maxAttempts} · Estus: ${this.player.estus}/${this.player.maxEstus}`,
+      `${this.boss.name} derrotado en el intento ${attemptNum}/${this.daily.maxAttempts} · Estus: ${this.player.estus}/${this.player.maxEstus}${noHitTag}`,
       false
     );
   }
