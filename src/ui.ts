@@ -5,6 +5,7 @@ import type { BossHealthBar, DailyState } from './types';
 export interface UICallbacks {
   onStart: () => void;
   onRetry: () => void;
+  onToggleTouch: () => void;
   onShareNative: () => void;
   onShareInstagramStory: () => void;
   onShareX: () => void;
@@ -66,6 +67,7 @@ export class GameUI {
   private readonly startMaxAttempts: HTMLElement;
   private readonly startHistory: HTMLElement;
   private readonly btnStart: HTMLButtonElement;
+  private readonly btnToggleTouch: HTMLButtonElement;
   private readonly btnViewResults: HTMLButtonElement;
 
   private readonly resultModal: HTMLElement;
@@ -125,6 +127,7 @@ export class GameUI {
     this.startMaxAttempts = getRequiredEl('start-max-attempts');
     this.startHistory = getRequiredEl('start-history');
     this.btnStart = getRequiredEl<HTMLButtonElement>('btn-start');
+    this.btnToggleTouch = getRequiredEl<HTMLButtonElement>('btn-toggle-touch');
     this.btnViewResults = getRequiredEl<HTMLButtonElement>('btn-view-results');
 
     this.resultModal = getRequiredEl('result-modal');
@@ -142,6 +145,7 @@ export class GameUI {
     this.copyFeedback = getRequiredEl('copy-feedback');
 
     this.btnStart.addEventListener('click', () => this.callbacks.onStart());
+    this.btnToggleTouch.addEventListener('click', () => this.callbacks.onToggleTouch());
     this.btnViewResults.addEventListener('click', () => this.callbacks.onOpenResults());
     this.btnShareNative.addEventListener('click', () => this.callbacks.onShareNative());
     this.btnShareIg.addEventListener('click', () => this.callbacks.onShareInstagramStory());
@@ -287,6 +291,10 @@ export class GameUI {
       entry.popupEl.textContent = '';
       entry.damageTimer = null;
     }, 1600);
+  }
+
+  public setTouchMode(enabled: boolean): void {
+    this.btnToggleTouch.textContent = enabled ? 'Mando táctil: ON' : 'Mando táctil: OFF';
   }
 
   public updateLockOnReticle(visible: boolean, screenX: number, screenY: number): void {

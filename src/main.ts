@@ -94,6 +94,7 @@ class SoulsLeGame {
     this.ui = new GameUI({
       onStart: () => this.handleStartOrResume(),
       onRetry: () => this.startNewAttempt(),
+      onToggleTouch: () => this.touchControls.toggleEnabled(),
       onShareNative: () => this.handleShareNative(),
       onShareInstagramStory: () => this.handleShareInstagramStory(),
       onShareX: () => this.handleShareX(),
@@ -112,7 +113,11 @@ class SoulsLeGame {
           this.ui.showStartModal(this.daily, true);
         }
       },
+      onEnabledChange: (enabled) => {
+        this.ui.setTouchMode(enabled);
+      },
     });
+    this.ui.setTouchMode(this.touchControls.isTouchDevice);
     this.resetBattleEntities();
     this.bindEvents(canvas);
     this.ui.showStartModal(this.daily, false);
