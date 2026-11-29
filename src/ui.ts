@@ -167,7 +167,7 @@ export class GameUI {
     this.estusCount.textContent = `${data.estus} / ${data.maxEstus}`;
     this.estusSlot.classList.toggle('empty', data.estus <= 0);
 
-    this.hudDayLabel.textContent = `SoulsLe #${data.daily.dayNumber}`;
+    this.hudDayLabel.textContent = `SoulsLikeLe #${data.daily.dayNumber}`;
     this.hudTimer.textContent = formatTime(data.elapsedSec);
 
     this.renderBossBars(data.bossBars);
@@ -313,7 +313,7 @@ export class GameUI {
     this.startModal.classList.remove('hidden');
 
     const meta = getBossMeta(daily.bossId);
-    this.startDayBadge.textContent = `SOULSLE #${daily.dayNumber} · ${meta.subtitle.toUpperCase()}`;
+    this.startDayBadge.textContent = `SOULSLIKELE #${daily.dayNumber} · ${meta.subtitle.toUpperCase()}`;
     this.startBossTitle.textContent = daily.bossName.toUpperCase();
     this.startMaxAttempts.textContent = String(daily.maxAttempts);
 
@@ -403,7 +403,7 @@ export class GameUI {
       actionBtn.textContent = 'REINTENTAR (Enter)';
       actionBtn.addEventListener('click', () => this.callbacks.onRetry());
     } else {
-      actionBtn.textContent = 'VER RESULTADO SOULSLE';
+      actionBtn.textContent = 'VER RESULTADO SOULSLIKELE';
       actionBtn.addEventListener('click', () => this.callbacks.onOpenResults());
     }
 
@@ -422,7 +422,7 @@ export class GameUI {
     this.hud.classList.add('hidden');
     this.resultModal.classList.remove('hidden');
 
-    this.resultEyebrow.textContent = `SOULSLE #${daily.dayNumber} · ${daily.dateKey}`;
+    this.resultEyebrow.textContent = `SOULSLIKELE #${daily.dayNumber} · ${daily.dateKey}`;
     this.resultTitle.textContent = daily.won ? 'VICTORIA LOGRADA' : 'CAÍDO EN EL REFUGIO';
     this.resultTitle.classList.toggle('title-victory', daily.won);
     this.resultTitle.classList.toggle('title-defeat', !daily.won);

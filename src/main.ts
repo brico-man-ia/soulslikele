@@ -220,7 +220,7 @@ class SoulsLeGame {
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `Soulslikele #${this.daily.dayNumber} — ${this.daily.bossName}`,
+          title: `SoulsLikeLe #${this.daily.dayNumber} — ${this.daily.bossName}`,
           text,
         });
         this.ui.setCopyFeedback('¡Resultado compartido!');
@@ -251,7 +251,7 @@ class SoulsLeGame {
         try {
           await navigator.share({
             files: [file],
-            title: `Soulslikele #${this.daily.dayNumber}`,
+            title: `SoulsLikeLe #${this.daily.dayNumber}`,
             text: buildShareText(this.daily),
           });
           this.ui.setCopyFeedback('¡Tarjeta compartida! Elige Historias de Instagram.');

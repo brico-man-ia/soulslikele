@@ -1,4 +1,4 @@
-# SoulsLe (`soulslikele`)
+# SoulsLikeLe (`soulslikele`)
 
 Reto diario 3D en navegador inspirado en **Dark Souls** y **Wordle**: cada día te enfrentas al mismo jefe con **5 intentos** para derrotarlo y compartir tu resultado.
 

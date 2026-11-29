@@ -111,8 +111,8 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
   ctx.font = '600 34px Inter, sans-serif';
   ctx.fillText(
     state.won
-      ? '¡He vencido al jefe del día en Soulslikele!'
-      : 'No pude derrotar al jefe del día en Soulslikele...',
+      ? '¡He vencido al jefe del día en SoulsLikeLe!'
+      : 'No pude derrotar al jefe del día en SoulsLikeLe...',
     width / 2,
     438
   );
