@@ -4,6 +4,7 @@ import type { AttemptRecord, BossId, DailyState } from './types';
 const STORAGE_PREFIX = 'soulsle_daily_v3';
 const EPOCH_DATE = '2026-11-29';
 export const MAX_ATTEMPTS = 5;
+export const PUBLIC_GAME_URL = 'https://brico-man-ia.github.io/soulslikele/';
 
 function getLocalDateKey(now: Date = new Date()): string {
   const year = now.getFullYear();
@@ -181,15 +182,15 @@ export function buildShareText(state: DailyState): string {
     0
   );
 
-  const summaryHeader = state.won
-    ? `${state.dateKey} | ${totalAttempts}/${state.maxAttempts} intentos`
-    : `${state.dateKey} | X/${state.maxAttempts} intentos · Mejor: ${bestDamage}%`;
+  const headline = state.won
+    ? '⚔️ ¡He vencido al jefe del día en Soulslikele!'
+    : '💀 He caído ante el jefe del día en Soulslikele...';
 
-  const lines: string[] = [
-    `SoulsLe #${state.dayNumber} — ${state.bossName} ⚔️`,
-    summaryHeader,
-    '',
-  ];
+  const summaryHeader = state.won
+    ? `Soulslikele #${state.dayNumber} — ${state.bossName} (${totalAttempts}/${state.maxAttempts} intentos)`
+    : `Soulslikele #${state.dayNumber} — ${state.bossName} (X/${state.maxAttempts} intentos · Mejor: ${bestDamage}%)`;
+
+  const lines: string[] = [headline, summaryHeader, ''];
 
   for (const attempt of state.attempts) {
     const icon = attempt.victory ? '🏆' : '💀';
@@ -197,13 +198,16 @@ export function buildShareText(state: DailyState): string {
     lines.push(`${attempt.attemptNumber}. ${icon} ${bar} ${attempt.bossDamagePercent}%`);
   }
 
-  const finalAttempt = state.attempts[state.attempts.length - 1];
-  if (finalAttempt) {
+  const keyAttempt =
+    state.attempts.find((a) => a.victory) ?? state.attempts[state.attempts.length - 1];
+  if (keyAttempt) {
     lines.push('');
     lines.push(
-      `⏱️ ${formatTime(finalAttempt.durationSec)} | 🍾 ${finalAttempt.estusLeft}/5 Estus`
+      `⏱️ ${formatTime(keyAttempt.durationSec)} | 🍾 ${keyAttempt.estusLeft}/5 Estus`
     );
   }
+
+  lines.push(`👉 ${PUBLIC_GAME_URL}`);
 
   return lines.join('\n');
 }

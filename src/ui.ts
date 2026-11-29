@@ -5,6 +5,9 @@ import type { BossHealthBar, DailyState } from './types';
 export interface UICallbacks {
   onStart: () => void;
   onRetry: () => void;
+  onShareNative: () => void;
+  onShareX: () => void;
+  onShareWhatsApp: () => void;
   onCopyResult: () => void;
   onOpenResults: () => void;
 }
@@ -70,6 +73,9 @@ export class GameUI {
   private readonly resultStats: HTMLElement;
   private readonly resultGrid: HTMLElement;
   private readonly nextBossCountdown: HTMLElement;
+  private readonly btnShareNative: HTMLButtonElement;
+  private readonly btnShareX: HTMLButtonElement;
+  private readonly btnShareWa: HTMLButtonElement;
   private readonly btnCopyResult: HTMLButtonElement;
   private readonly copyFeedback: HTMLElement;
   private countdownTimer: number | null = null;
@@ -124,11 +130,17 @@ export class GameUI {
     this.resultStats = getRequiredEl('result-stats');
     this.resultGrid = getRequiredEl('result-grid');
     this.nextBossCountdown = getRequiredEl('next-boss-countdown');
+    this.btnShareNative = getRequiredEl<HTMLButtonElement>('btn-share-native');
+    this.btnShareX = getRequiredEl<HTMLButtonElement>('btn-share-x');
+    this.btnShareWa = getRequiredEl<HTMLButtonElement>('btn-share-wa');
     this.btnCopyResult = getRequiredEl<HTMLButtonElement>('btn-copy-result');
     this.copyFeedback = getRequiredEl('copy-feedback');
 
     this.btnStart.addEventListener('click', () => this.callbacks.onStart());
     this.btnViewResults.addEventListener('click', () => this.callbacks.onOpenResults());
+    this.btnShareNative.addEventListener('click', () => this.callbacks.onShareNative());
+    this.btnShareX.addEventListener('click', () => this.callbacks.onShareX());
+    this.btnShareWa.addEventListener('click', () => this.callbacks.onShareWhatsApp());
     this.btnCopyResult.addEventListener('click', () => this.callbacks.onCopyResult());
   }
 
