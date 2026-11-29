@@ -122,6 +122,7 @@ export interface AttemptRecord {
   attemptNumber: number;
   bossDamagePercent: number; // 0..100
   victory: boolean;
+  noHit?: boolean;
   durationSec: number;
   estusLeft: number;
 }

@@ -70,6 +70,7 @@ export class GameUI {
   private readonly resultModal: HTMLElement;
   private readonly resultEyebrow: HTMLElement;
   private readonly resultTitle: HTMLElement;
+  private readonly resultNoHitChip: HTMLElement;
   private readonly resultStats: HTMLElement;
   private readonly resultGrid: HTMLElement;
   private readonly nextBossCountdown: HTMLElement;
@@ -127,6 +128,7 @@ export class GameUI {
     this.resultModal = getRequiredEl('result-modal');
     this.resultEyebrow = getRequiredEl('result-eyebrow');
     this.resultTitle = getRequiredEl('result-title');
+    this.resultNoHitChip = getRequiredEl('result-nohit-chip');
     this.resultStats = getRequiredEl('result-stats');
     this.resultGrid = getRequiredEl('result-grid');
     this.nextBossCountdown = getRequiredEl('next-boss-countdown');
@@ -420,6 +422,8 @@ export class GameUI {
     const keyAttempt =
       daily.attempts.find((a) => a.victory) ??
       daily.attempts[daily.attempts.length - 1];
+    const isNoHit = Boolean(daily.won && keyAttempt?.noHit);
+    this.resultNoHitChip.classList.toggle('hidden', !isNoHit);
 
     this.resultStats.innerHTML = '';
     const stats = [

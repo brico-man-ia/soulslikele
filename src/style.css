@@ -952,3 +952,22 @@ kbd {
   padding: 9px 10px;
   font-size: 0.78rem;
 }
+
+/* Prestigious No-Hit Chip */
+.nohit-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: -4px auto 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 112, 0.85);
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.28), rgba(115, 76, 12, 0.55));
+  color: #fff0b3;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 10px rgba(255, 212, 82, 0.65);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.35), inset 0 0 10px rgba(255, 232, 140, 0.18);
+}
