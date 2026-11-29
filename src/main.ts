@@ -11,6 +11,7 @@ import {
   recordAttempt,
 } from './soulsle';
 import { generateStoryCardBlob } from './storyCard';
+import { TouchControls } from './touchControls';
 import type { BossTarget, DailyState, GamePhase, IBoss, InputState } from './types';
 import { GameUI } from './ui';
 
@@ -23,6 +24,7 @@ class SoulsLeGame {
   private player: PlayerController;
   private boss!: IBoss;
   private ui: GameUI;
+  private touchControls: TouchControls;
 
   private daily: DailyState;
   private phase: GamePhase = 'menu';
@@ -102,6 +104,15 @@ class SoulsLeGame {
 
     this.boss = createBoss(this.daily.bossId, this.scene);
     this.arena.setTheme(this.boss.arenaTheme);
+    this.touchControls = new TouchControls(this.input, {
+      onPause: () => {
+        if (this.phase === 'playing') {
+          this.phase = 'paused';
+          this.touchControls.setVisible(false);
+          this.ui.showStartModal(this.daily, true);
+        }
+      },
+    });
     this.resetBattleEntities();
     this.bindEvents(canvas);
     this.ui.showStartModal(this.daily, false);
@@ -162,6 +173,7 @@ class SoulsLeGame {
     if (this.phase === 'paused') {
       this.phase = 'playing';
       this.ui.hideModals();
+      this.touchControls.setVisible(true);
       this.requestPointerLockSafe();
       return;
     }
@@ -186,6 +198,7 @@ class SoulsLeGame {
     this.phase = 'playing';
     this.ui.hideBanner();
     this.ui.hideModals();
+    this.touchControls.setVisible(true);
     this.requestPointerLockSafe();
     this.syncHUD();
   }
@@ -295,6 +308,7 @@ class SoulsLeGame {
   }
 
   private requestPointerLockSafe(): void {
+    if (this.touchControls.isTouchDevice) return;
     const canvas = this.renderer.domElement;
     if (canvas.requestPointerLock) {
       try {
@@ -762,6 +776,7 @@ class SoulsLeGame {
       this.player.estus
     );
     this.sound.playYouDied();
+    this.touchControls.setVisible(false);
     this.releasePointerLockSafe();
     this.syncHUD();
 
@@ -796,6 +811,7 @@ class SoulsLeGame {
     this.phase = 'victory';
     this.lockedOn = false;
     this.sound.playVictory();
+    this.touchControls.setVisible(false);
     this.releasePointerLockSafe();
     this.syncHUD();
 
