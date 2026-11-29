@@ -944,13 +944,23 @@ kbd {
 
 .social-share-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
 .btn-social {
   padding: 9px 10px;
   font-size: 0.78rem;
+}
+
+.btn-social-ig {
+  border-color: rgba(225, 115, 165, 0.55);
+  background: linear-gradient(135deg, rgba(131, 58, 180, 0.3), rgba(225, 48, 108, 0.28), rgba(252, 175, 69, 0.25));
+  color: #fce8f0;
+}
+
+.btn-social-ig:hover {
+  border-color: rgba(252, 175, 69, 0.85);
 }
 
 /* Prestigious No-Hit Chip */

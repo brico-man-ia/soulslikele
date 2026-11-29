@@ -7,8 +7,10 @@ import { PlayerController } from './player';
 import {
   buildShareText,
   loadDailyState,
+  PUBLIC_GAME_URL,
   recordAttempt,
 } from './soulsle';
+import { generateStoryCardBlob } from './storyCard';
 import type { BossTarget, DailyState, GamePhase, IBoss, InputState } from './types';
 import { GameUI } from './ui';
 
@@ -91,6 +93,7 @@ class SoulsLeGame {
       onStart: () => this.handleStartOrResume(),
       onRetry: () => this.startNewAttempt(),
       onShareNative: () => this.handleShareNative(),
+      onShareInstagramStory: () => this.handleShareInstagramStory(),
       onShareX: () => this.handleShareX(),
       onShareWhatsApp: () => this.handleShareWhatsApp(),
       onCopyResult: () => this.handleCopyResult(),
@@ -211,6 +214,60 @@ class SoulsLeGame {
       }
     }
     await this.handleCopyResult();
+  }
+
+  private async handleShareInstagramStory(): Promise<void> {
+    this.ui.setCopyFeedback('Generando tarjeta 9:16 para Historia de Instagram...');
+    try {
+      const blob = await generateStoryCardBlob(this.daily);
+      const filename = `soulslikele-historia-${this.daily.dayNumber}.png`;
+      const file = new File([blob], filename, { type: 'image/png' });
+
+      // Mobile / supported browsers: native share sheet directly with image file (select Instagram Stories!)
+      if (
+        typeof navigator.canShare === 'function' &&
+        typeof navigator.share === 'function' &&
+        navigator.canShare({ files: [file] })
+      ) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Soulslikele #${this.daily.dayNumber}`,
+            text: buildShareText(this.daily),
+          });
+          this.ui.setCopyFeedback('¡Tarjeta compartida! Elige Historias de Instagram.');
+          return;
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') {
+            this.ui.setCopyFeedback('');
+            return;
+          }
+        }
+      }
+
+      // Desktop fallback: download 1080x1920 PNG + copy link for IG Story link sticker
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+      try {
+        await navigator.clipboard.writeText(PUBLIC_GAME_URL);
+        this.ui.setCopyFeedback(
+          'Imagen 9:16 descargada para tu Historia de Instagram y enlace copiado.'
+        );
+      } catch {
+        this.ui.setCopyFeedback(
+          'Imagen 9:16 descargada lista para subir a tu Historia de Instagram.'
+        );
+      }
+    } catch {
+      this.ui.setCopyFeedback('No se pudo generar la imagen de Historia.');
+    }
   }
 
   private handleShareX(): void {
