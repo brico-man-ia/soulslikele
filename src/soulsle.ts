@@ -190,14 +190,14 @@ export function buildShareText(state: DailyState): string {
   const isNoHitWin = Boolean(state.won && keyAttempt?.noHit);
 
   const headline = isNoHitWin
-    ? '✨ ¡NO-HIT! ¡He vencido sin recibir daño al jefe del día en Soulslikele!'
+    ? '✨ ¡NO-HIT! ¡He vencido sin recibir daño al jefe del día en SoulsLikeLe!'
     : state.won
-      ? '⚔️ ¡He vencido al jefe del día en Soulslikele!'
-      : '💀 He caído ante el jefe del día en Soulslikele...';
+      ? '⚔️ ¡He vencido al jefe del día en SoulsLikeLe!'
+      : '💀 He caído ante el jefe del día en SoulsLikeLe...';
 
   const summaryHeader = state.won
-    ? `Soulslikele #${state.dayNumber} — ${state.bossName} (${totalAttempts}/${state.maxAttempts} intentos)`
-    : `Soulslikele #${state.dayNumber} — ${state.bossName} (X/${state.maxAttempts} intentos · Mejor: ${bestDamage}%)`;
+    ? `SoulsLikeLe #${state.dayNumber} — ${state.bossName} (${totalAttempts}/${state.maxAttempts} intentos)`
+    : `SoulsLikeLe #${state.dayNumber} — ${state.bossName} (X/${state.maxAttempts} intentos · Mejor: ${bestDamage}%)`;
 
   const lines: string[] = [headline, summaryHeader, ''];
 

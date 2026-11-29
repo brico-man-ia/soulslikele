@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="62%" r="60%">
+      <stop offset="0%" stop-color="#2b1710" />
+      <stop offset="100%" stop-color="#0b0a0e" />
+    </radialGradient>
+    <linearGradient id="outerFlame" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#b82414" />
+      <stop offset="55%" stop-color="#f26b1d" />
+      <stop offset="100%" stop-color="#ffd559" />
+    </linearGradient>
+    <linearGradient id="innerFlame" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#ff8c24" />
+      <stop offset="65%" stop-color="#ffe27a" />
+      <stop offset="100%" stop-color="#fff8d6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Dark obsidian rounded badge -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#d4af37" stroke-width="2" stroke-opacity="0.55" />
+
+  <!-- Outer bonfire flame -->
+  <path
+    d="M32 7
+       C36 16, 46 21, 47 33
+       C48 44, 41 53, 32 54
+       C23 53, 16 44, 17 33
+       C18 24, 24 20, 25 14
+       C27 18, 29 19, 30 15
+       C31 12, 31 9, 32 7 Z"
+    fill="url(#outerFlame)"
+  />
+
+  <!-- Inner hot core flame -->
+  <path
+    d="M32 20
+       C35 26, 40 30, 40 38
+       C40 45, 36.5 50, 32 51
+       C27.5 50, 24 45, 24 38
+       C24 31, 29 26, 32 20 Z"
+    fill="url(#innerFlame)"
+  />
+
+  <!-- Subtle coiled bonfire sword silhouette -->
+  <path d="M32 18 L32 52" stroke="#24130d" stroke-width="2.2" stroke-linecap="round" opacity="0.65" />
+  <path d="M26 28 L38 28" stroke="#24130d" stroke-width="2" stroke-linecap="round" opacity="0.6" />
+</svg>
