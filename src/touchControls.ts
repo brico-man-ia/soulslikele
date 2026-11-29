@@ -2,46 +2,90 @@ import type { InputState } from './types';
 
 export interface TouchControlsCallbacks {
   onPause?: () => void;
+  onEnabledChange?: (enabled: boolean) => void;
 }
 
 /**
  * Translucent multi-touch virtual gamepad for mobile & tablet browsers.
- * Supports simultaneous left-thumb virtual joystick (with outer-rim sprint)
- * and right-thumb Souls action buttons (Light, Heavy, Roll, Block, Estus, Lock-on).
+ * Auto-enables on touch/mobile devices (and on first touchstart event),
+ * and can also be toggled manually from the start/pause menu.
  */
 export class TouchControls {
   private readonly container: HTMLElement;
   private readonly joyBase: HTMLElement;
   private readonly joyKnob: HTMLElement;
   private readonly input: InputState;
+  private readonly callbacks?: TouchControlsCallbacks;
 
   private joyTouchId: number | null = null;
   private readonly joyMaxRadius = 46;
   private activeBlockTouches = new Set<number>();
 
-  public readonly isTouchDevice: boolean;
+  private enabled: boolean;
+  private visible = false;
 
   constructor(input: InputState, callbacks?: TouchControlsCallbacks) {
     this.input = input;
-    this.isTouchDevice =
+    this.callbacks = callbacks;
+
+    this.enabled =
       window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(any-pointer: coarse)').matches ||
       'ontouchstart' in window ||
-      navigator.maxTouchPoints > 0;
+      navigator.maxTouchPoints > 0 ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+      window.innerWidth <= 820;
 
     this.container = document.getElementById('touch-controls') as HTMLElement;
     this.joyBase = document.getElementById('touch-joystick-base') as HTMLElement;
     this.joyKnob = document.getElementById('touch-joystick-knob') as HTMLElement;
 
-    if (this.isTouchDevice) {
-      document.body.classList.add('is-touch-device');
+    this.syncBodyClass();
+
+    // Fallback: if browser hides touch capabilities initially, auto-enable on first real touch
+    if (!this.enabled) {
+      window.addEventListener(
+        'touchstart',
+        () => {
+          if (!this.enabled) {
+            this.setEnabled(true);
+          }
+        },
+        { passive: true, once: true }
+      );
     }
 
     this.bindJoystick();
     this.bindActionButtons(callbacks);
   }
 
+  public get isTouchDevice(): boolean {
+    return this.enabled;
+  }
+
+  public setEnabled(enabled: boolean): void {
+    this.enabled = enabled;
+    this.syncBodyClass();
+    this.updateContainerVisibility();
+    this.callbacks?.onEnabledChange?.(this.enabled);
+  }
+
+  public toggleEnabled(): boolean {
+    this.setEnabled(!this.enabled);
+    return this.enabled;
+  }
+
   public setVisible(visible: boolean): void {
-    const show = visible && this.isTouchDevice;
+    this.visible = visible;
+    this.updateContainerVisibility();
+  }
+
+  private syncBodyClass(): void {
+    document.body.classList.toggle('is-touch-device', this.enabled);
+  }
+
+  private updateContainerVisibility(): void {
+    const show = this.visible && this.enabled;
     this.container.classList.toggle('hidden', !show);
     if (!show) {
       this.resetAll();
