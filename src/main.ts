@@ -89,6 +89,9 @@ class SoulsLeGame {
     this.ui = new GameUI({
       onStart: () => this.handleStartOrResume(),
       onRetry: () => this.startNewAttempt(),
+      onShareNative: () => this.handleShareNative(),
+      onShareX: () => this.handleShareX(),
+      onShareWhatsApp: () => this.handleShareWhatsApp(),
       onCopyResult: () => this.handleCopyResult(),
       onOpenResults: () => this.openResultModal(),
     });
@@ -188,11 +191,43 @@ class SoulsLeGame {
     this.ui.showResultModal(this.daily, buildShareText(this.daily));
   }
 
+  private async handleShareNative(): Promise<void> {
+    const text = buildShareText(this.daily);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `Soulslikele #${this.daily.dayNumber} — ${this.daily.bossName}`,
+          text,
+        });
+        this.ui.setCopyFeedback('¡Resultado compartido!');
+        return;
+      } catch (err) {
+        // User cancelled share sheet
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+    await this.handleCopyResult();
+  }
+
+  private handleShareX(): void {
+    const text = buildShareText(this.daily);
+    const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  private handleShareWhatsApp(): void {
+    const text = buildShareText(this.daily);
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
   private async handleCopyResult(): Promise<void> {
     const text = buildShareText(this.daily);
     try {
       await navigator.clipboard.writeText(text);
-      this.ui.setCopyFeedback('Resultado copiado al portapapeles.');
+      this.ui.setCopyFeedback('Texto copiado al portapapeles.');
     } catch {
       this.ui.setCopyFeedback(
         'No se pudo copiar automáticamente; selecciona el texto de arriba.'
