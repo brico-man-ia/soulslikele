@@ -2,7 +2,7 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>SoulsLe — Jefe Diario</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -70,6 +70,47 @@
           <span><kbd>I</kbd> Estus</span>
           <span><kbd>L</kbd> Escudo</span>
           <span><kbd>O</kbd> Fijar</span>
+        </div>
+
+        <!-- Translucent Mobile Touch Gamepad (auto-shown on touch devices) -->
+        <div id="touch-controls" class="touch-controls hidden">
+          <!-- Left: Virtual Analog Stick -->
+          <div class="touch-left">
+            <div id="touch-joystick-base" class="touch-joystick-base">
+              <div class="touch-joystick-ring"></div>
+              <div id="touch-joystick-knob" class="touch-joystick-knob"></div>
+            </div>
+          </div>
+
+          <!-- Top-right quick utility pills for mobile -->
+          <div class="touch-top-pills">
+            <button id="tbtn-lock" class="touch-btn touch-pill" type="button">FIJAR</button>
+            <button id="tbtn-pause" class="touch-btn touch-pill" type="button">❚❚</button>
+          </div>
+
+          <!-- Right: Souls Action Cluster -->
+          <div class="touch-right">
+            <button id="tbtn-estus" class="touch-btn touch-estus" type="button">
+              <span class="tbtn-icon">🍾</span>
+              <span class="tbtn-label">ESTUS</span>
+            </button>
+            <button id="tbtn-heavy" class="touch-btn touch-heavy" type="button">
+              <span class="tbtn-icon">⚔</span>
+              <span class="tbtn-label">PESADO</span>
+            </button>
+            <button id="tbtn-block" class="touch-btn touch-block" type="button">
+              <span class="tbtn-icon">🛡</span>
+              <span class="tbtn-label">ESCUDO</span>
+            </button>
+            <button id="tbtn-light" class="touch-btn touch-light" type="button">
+              <span class="tbtn-icon">🗡</span>
+              <span class="tbtn-label">ATAQUE</span>
+            </button>
+            <button id="tbtn-roll" class="touch-btn touch-roll" type="button">
+              <span class="tbtn-icon">↻</span>
+              <span class="tbtn-label">RODAR</span>
+            </button>
+          </div>
         </div>
       </div>
 
