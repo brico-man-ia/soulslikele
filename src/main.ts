@@ -79,9 +79,10 @@ class SoulsLeGame {
     this.renderer.toneMappingExposure = 1.15;
 
     this.scene = new THREE.Scene();
+    const initialAspect = window.innerWidth / window.innerHeight;
     this.camera = new THREE.PerspectiveCamera(
-      58,
-      window.innerWidth / window.innerHeight,
+      this.getResponsiveFov(initialAspect),
+      initialAspect,
       0.1,
       120
     );
@@ -341,7 +342,9 @@ class SoulsLeGame {
 
   private bindEvents(canvas: HTMLCanvasElement): void {
     window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
+      const aspect = window.innerWidth / window.innerHeight;
+      this.camera.aspect = aspect;
+      this.camera.fov = this.getResponsiveFov(aspect);
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(window.innerWidth, window.innerHeight);
     });
@@ -829,7 +832,16 @@ class SoulsLeGame {
     );
   }
 
+  private getResponsiveFov(aspect: number): number {
+    if (aspect < 0.85) return 72;
+    if (aspect < 1.15) return 65;
+    return 58;
+  }
+
   private updateCamera(dt: number): void {
+    const isPortrait = window.innerWidth < window.innerHeight;
+    const isMobileView = isPortrait || this.touchControls.isTouchDevice;
+
     const targetPlayer = new THREE.Vector3(
       this.player.position.x,
       this.player.position.y + 1.55,
@@ -846,19 +858,30 @@ class SoulsLeGame {
       let diff = desiredYaw - this.cameraYaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
-      this.cameraYaw += diff * Math.min(1, dt * 7.5);
+      const yawFollow = isMobileView ? 11.5 : 7.5;
+      this.cameraYaw += diff * Math.min(1, dt * yawFollow);
       this.cameraPitch = THREE.MathUtils.lerp(
         this.cameraPitch,
-        0.24,
+        isPortrait ? 0.30 : 0.24,
         Math.min(1, dt * 5)
       );
     }
 
-    const camDist = activeTarget ? 7.0 : 6.0;
+    const camDist = isPortrait
+      ? activeTarget
+        ? 9.4
+        : 8.4
+      : isMobileView
+        ? activeTarget
+          ? 8.0
+          : 7.0
+        : activeTarget
+          ? 7.0
+          : 6.0;
     const horiz = Math.cos(this.cameraPitch) * camDist;
-    const vert = Math.sin(this.cameraPitch) * camDist + 1.1;
+    const vert = Math.sin(this.cameraPitch) * camDist + (isPortrait ? 1.45 : 1.1);
 
-    const shoulderOffset = activeTarget ? 0.65 : 0;
+    const shoulderOffset = activeTarget && !isPortrait ? 0.65 : 0;
     const rightX = Math.cos(this.cameraYaw) * shoulderOffset;
     const rightZ = -Math.sin(this.cameraYaw) * shoulderOffset;
 
@@ -879,10 +902,12 @@ class SoulsLeGame {
       this.arena.bounds.maxZ - 0.6
     );
 
-    this.cameraPos.lerp(desiredPos, Math.min(1, dt * 10));
+    const posFollow = isMobileView ? 14 : 10;
+    this.cameraPos.lerp(desiredPos, Math.min(1, dt * posFollow));
 
+    const lookBossWeight = isPortrait ? 0.38 : 0.55;
     const desiredLook = activeTarget
-      ? targetPlayer.clone().lerp(activeTarget.lockOnPoint, 0.55)
+      ? targetPlayer.clone().lerp(activeTarget.lockOnPoint, lookBossWeight)
       : targetPlayer
           .clone()
           .add(
@@ -892,7 +917,7 @@ class SoulsLeGame {
               -Math.cos(this.cameraYaw) * 3
             )
           );
-    this.cameraLookAt.lerp(desiredLook, Math.min(1, dt * 10));
+    this.cameraLookAt.lerp(desiredLook, Math.min(1, dt * posFollow));
 
     this.camera.position.copy(this.cameraPos);
     if (this.shakeIntensity > 0.005) {
