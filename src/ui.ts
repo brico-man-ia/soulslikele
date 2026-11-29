@@ -6,6 +6,7 @@ export interface UICallbacks {
   onStart: () => void;
   onRetry: () => void;
   onShareNative: () => void;
+  onShareInstagramStory: () => void;
   onShareX: () => void;
   onShareWhatsApp: () => void;
   onCopyResult: () => void;
@@ -75,6 +76,7 @@ export class GameUI {
   private readonly resultGrid: HTMLElement;
   private readonly nextBossCountdown: HTMLElement;
   private readonly btnShareNative: HTMLButtonElement;
+  private readonly btnShareIg: HTMLButtonElement;
   private readonly btnShareX: HTMLButtonElement;
   private readonly btnShareWa: HTMLButtonElement;
   private readonly btnCopyResult: HTMLButtonElement;
@@ -133,6 +135,7 @@ export class GameUI {
     this.resultGrid = getRequiredEl('result-grid');
     this.nextBossCountdown = getRequiredEl('next-boss-countdown');
     this.btnShareNative = getRequiredEl<HTMLButtonElement>('btn-share-native');
+    this.btnShareIg = getRequiredEl<HTMLButtonElement>('btn-share-ig');
     this.btnShareX = getRequiredEl<HTMLButtonElement>('btn-share-x');
     this.btnShareWa = getRequiredEl<HTMLButtonElement>('btn-share-wa');
     this.btnCopyResult = getRequiredEl<HTMLButtonElement>('btn-copy-result');
@@ -141,6 +144,7 @@ export class GameUI {
     this.btnStart.addEventListener('click', () => this.callbacks.onStart());
     this.btnViewResults.addEventListener('click', () => this.callbacks.onOpenResults());
     this.btnShareNative.addEventListener('click', () => this.callbacks.onShareNative());
+    this.btnShareIg.addEventListener('click', () => this.callbacks.onShareInstagramStory());
     this.btnShareX.addEventListener('click', () => this.callbacks.onShareX());
     this.btnShareWa.addEventListener('click', () => this.callbacks.onShareWhatsApp());
     this.btnCopyResult.addEventListener('click', () => this.callbacks.onCopyResult());
