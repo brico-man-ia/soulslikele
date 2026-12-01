@@ -891,16 +891,25 @@ class SoulsLeGame {
       this.player.position.z + Math.cos(this.cameraYaw) * horiz + rightZ
     );
 
-    desiredPos.x = THREE.MathUtils.clamp(
-      desiredPos.x,
-      this.arena.bounds.minX + 0.6,
-      this.arena.bounds.maxX - 0.6
-    );
-    desiredPos.z = THREE.MathUtils.clamp(
-      desiredPos.z,
-      this.arena.bounds.minZ + 0.6,
-      this.arena.bounds.maxZ - 0.6
-    );
+    if (this.arena.bounds.circularRadius !== undefined) {
+      const maxCamR = this.arena.bounds.circularRadius - 0.6;
+      const cDist = Math.hypot(desiredPos.x, desiredPos.z);
+      if (cDist > maxCamR && cDist > 0.001) {
+        desiredPos.x = (desiredPos.x / cDist) * maxCamR;
+        desiredPos.z = (desiredPos.z / cDist) * maxCamR;
+      }
+    } else {
+      desiredPos.x = THREE.MathUtils.clamp(
+        desiredPos.x,
+        this.arena.bounds.minX + 0.6,
+        this.arena.bounds.maxX - 0.6
+      );
+      desiredPos.z = THREE.MathUtils.clamp(
+        desiredPos.z,
+        this.arena.bounds.minZ + 0.6,
+        this.arena.bounds.maxZ - 0.6
+      );
+    }
 
     const posFollow = isMobileView ? 14 : 10;
     this.cameraPos.lerp(desiredPos, Math.min(1, dt * posFollow));
