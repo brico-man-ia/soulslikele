@@ -3,6 +3,7 @@ import './style.css';
 import { AsylumArena } from './arena';
 import { SoundEngine } from './audio';
 import { createBoss } from './bosses/registry';
+import { getBossLocale, type Lang, setLang, t } from './i18n';
 import { PlayerController } from './player';
 import {
   buildShareText,
@@ -96,6 +97,7 @@ class SoulsLeGame {
       onStart: () => this.handleStartOrResume(),
       onRetry: () => this.startNewAttempt(),
       onToggleTouch: () => this.touchControls.toggleEnabled(),
+      onChangeLang: (lang) => this.handleChangeLang(lang),
       onShareNative: () => this.handleShareNative(),
       onShareInstagramStory: () => this.handleShareInstagramStory(),
       onShareX: () => this.handleShareX(),
@@ -215,18 +217,32 @@ class SoulsLeGame {
     this.ui.showResultModal(this.daily, buildShareText(this.daily));
   }
 
+  private handleChangeLang(lang: Lang): void {
+    setLang(lang);
+    this.ui.applyLanguage();
+    this.syncHUD();
+
+    const resultOpen = !document.getElementById('result-modal')?.classList.contains('hidden');
+    if (resultOpen) {
+      this.ui.showResultModal(this.daily, buildShareText(this.daily));
+    } else if (this.phase === 'menu' || this.phase === 'paused') {
+      this.ui.showStartModal(this.daily, this.phase === 'paused');
+    }
+  }
+
   private async handleShareNative(): Promise<void> {
+    const s = t();
+    const bossName = getBossLocale(this.daily.bossId).name;
     const text = buildShareText(this.daily);
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: `SoulsLikeLe #${this.daily.dayNumber} — ${this.daily.bossName}`,
+          title: `SoulsLikeLe #${this.daily.dayNumber} — ${bossName}`,
           text,
         });
-        this.ui.setCopyFeedback('¡Resultado compartido!');
+        this.ui.setCopyFeedback(s.fbShared);
         return;
       } catch (err) {
-        // User cancelled share sheet
         if (err instanceof DOMException && err.name === 'AbortError') {
           return;
         }
@@ -236,13 +252,13 @@ class SoulsLeGame {
   }
 
   private async handleShareInstagramStory(): Promise<void> {
-    this.ui.setCopyFeedback('Generando tarjeta 9:16 para Historia de Instagram...');
+    const s = t();
+    this.ui.setCopyFeedback(s.fbGeneratingStory);
     try {
       const blob = await generateStoryCardBlob(this.daily);
-      const filename = `soulslikele-historia-${this.daily.dayNumber}.png`;
+      const filename = `soulslikele-story-${this.daily.dayNumber}.png`;
       const file = new File([blob], filename, { type: 'image/png' });
 
-      // Mobile / supported browsers: native share sheet directly with image file (select Instagram Stories!)
       if (
         typeof navigator.canShare === 'function' &&
         typeof navigator.share === 'function' &&
@@ -254,7 +270,7 @@ class SoulsLeGame {
             title: `SoulsLikeLe #${this.daily.dayNumber}`,
             text: buildShareText(this.daily),
           });
-          this.ui.setCopyFeedback('¡Tarjeta compartida! Elige Historias de Instagram.');
+          this.ui.setCopyFeedback(s.fbStoryShared);
           return;
         } catch (err) {
           if (err instanceof DOMException && err.name === 'AbortError') {
@@ -264,7 +280,6 @@ class SoulsLeGame {
         }
       }
 
-      // Desktop fallback: download 1080x1920 PNG + copy link for IG Story link sticker
       const blobUrl = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = blobUrl;
@@ -276,16 +291,12 @@ class SoulsLeGame {
 
       try {
         await navigator.clipboard.writeText(PUBLIC_GAME_URL);
-        this.ui.setCopyFeedback(
-          'Imagen 9:16 descargada para tu Historia de Instagram y enlace copiado.'
-        );
+        this.ui.setCopyFeedback(s.fbStoryDownloadedAndCopied);
       } catch {
-        this.ui.setCopyFeedback(
-          'Imagen 9:16 descargada lista para subir a tu Historia de Instagram.'
-        );
+        this.ui.setCopyFeedback(s.fbStoryDownloaded);
       }
     } catch {
-      this.ui.setCopyFeedback('No se pudo generar la imagen de Historia.');
+      this.ui.setCopyFeedback(s.fbStoryError);
     }
   }
 
@@ -302,14 +313,13 @@ class SoulsLeGame {
   }
 
   private async handleCopyResult(): Promise<void> {
+    const s = t();
     const text = buildShareText(this.daily);
     try {
       await navigator.clipboard.writeText(text);
-      this.ui.setCopyFeedback('Texto copiado al portapapeles.');
+      this.ui.setCopyFeedback(s.fbCopied);
     } catch {
-      this.ui.setCopyFeedback(
-        'No se pudo copiar automáticamente; selecciona el texto de arriba.'
-      );
+      this.ui.setCopyFeedback(s.fbCopyFail);
     }
   }
 
@@ -788,19 +798,21 @@ class SoulsLeGame {
     this.releasePointerLockSafe();
     this.syncHUD();
 
+    const s = t();
+    const bossName = getBossLocale(this.daily.bossId).name;
     const remaining = this.daily.maxAttempts - this.daily.attempts.length;
     if (remaining > 0) {
       this.phase = 'died';
       this.ui.showBanner(
         'died',
-        `Daño infligido a ${this.boss.name}: ${bossDamagePercent}% · Te quedan ${remaining} ${remaining === 1 ? 'intento' : 'intentos'} hoy`,
+        s.diedSubtitle(bossName, bossDamagePercent, remaining),
         true
       );
     } else {
       this.phase = 'failed';
       this.ui.showBanner(
         'failed',
-        `Has agotado tus ${this.daily.maxAttempts} intentos de hoy contra ${this.boss.name} (último: ${bossDamagePercent}%)`,
+        s.failedSubtitle(bossName, this.daily.maxAttempts, bossDamagePercent),
         false
       );
     }
@@ -823,11 +835,19 @@ class SoulsLeGame {
     this.releasePointerLockSafe();
     this.syncHUD();
 
+    const s = t();
+    const bossName = getBossLocale(this.daily.bossId).name;
     const attemptNum = this.daily.attempts.length;
-    const noHitTag = isNoHit ? ' · ✨ ¡NO-HIT!' : '';
     this.ui.showBanner(
       'victory',
-      `${this.boss.name} derrotado en el intento ${attemptNum}/${this.daily.maxAttempts} · Estus: ${this.player.estus}/${this.player.maxEstus}${noHitTag}`,
+      s.victorySubtitle(
+        bossName,
+        attemptNum,
+        this.daily.maxAttempts,
+        this.player.estus,
+        this.player.maxEstus,
+        isNoHit
+      ),
       false
     );
   }
