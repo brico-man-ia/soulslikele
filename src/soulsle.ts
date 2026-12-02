@@ -4,7 +4,7 @@ import type { AttemptRecord, BossId, DailyState } from './types';
 const STORAGE_PREFIX = 'soulsle_daily_v3';
 const EPOCH_DATE = '2026-11-29';
 export const MAX_ATTEMPTS = 5;
-export const PUBLIC_GAME_URL = 'https://brico-man-ia.github.io/soulslikele/';
+export const PUBLIC_GAME_URL = 'https://brico-man-ia.com/soulslikele';
 
 function getLocalDateKey(now: Date = new Date()): string {
   const year = now.getFullYear();
