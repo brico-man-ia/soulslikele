@@ -1,3 +1,4 @@
+import { getBossLocale, t } from './i18n';
 import { formatTime, PUBLIC_GAME_URL } from './soulsle';
 import type { DailyState } from './types';
 
@@ -101,18 +102,23 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
   ctx.lineTo(width - 260, 246);
   ctx.stroke();
 
+  const s = t();
+  const bossName = getBossLocale(state.bossId).name;
+
   // Dramatic verdict title
   ctx.fillStyle = state.won ? '#f2cf66' : '#d93838';
   ctx.font = '900 72px Cinzel, Georgia, serif';
-  ctx.fillText(state.won ? 'VICTORIA LOGRADA' : 'HAS CAÍDO', width / 2, 368);
+  ctx.fillText(
+    state.won ? s.resultVictoryTitle : s.resultDefeatTitle,
+    width / 2,
+    368
+  );
 
   // Subtitle / Hook
   ctx.fillStyle = '#e5dcc5';
   ctx.font = '600 34px Inter, sans-serif';
   ctx.fillText(
-    state.won
-      ? '¡He vencido al jefe del día en SoulsLikeLe!'
-      : 'No pude derrotar al jefe del día en SoulsLikeLe...',
+    state.won ? s.storySubtitleWin : s.storySubtitleLoss,
     width / 2,
     438
   );
@@ -120,12 +126,12 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
   // Boss Name
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 50px Cinzel, Georgia, serif';
-  ctx.fillText(state.bossName.toUpperCase(), width / 2, 540);
+  ctx.fillText(bossName.toUpperCase(), width / 2, 540);
 
   // Prestigious NO-HIT chip if earned
   let nextY = 615;
   if (isNoHit) {
-    const chipW = 540;
+    const chipW = 580;
     const chipH = 68;
     const chipX = (width - chipW) / 2;
     const chipY = 582;
@@ -143,25 +149,25 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
 
     ctx.fillStyle = '#fff3c4';
     ctx.font = '700 28px Cinzel, Georgia, serif';
-    ctx.fillText('✦ NO-HIT · SIN RECIBIR DAÑO ✦', width / 2, chipY + 44);
+    ctx.fillText(s.noHitChip, width / 2, chipY + 44);
     nextY = 700;
   }
 
   // Stats cards row (4 boxes)
   const statBoxes = [
     {
-      label: 'INTENTOS',
+      label: s.statAttempts.toUpperCase(),
       value: state.won
         ? `${state.attempts.length}/${state.maxAttempts}`
         : `X/${state.maxAttempts}`,
     },
-    { label: 'MEJOR DAÑO', value: `${bestDamage}%` },
+    { label: s.statBestDmg.toUpperCase(), value: `${bestDamage}%` },
     {
-      label: 'TIEMPO',
+      label: s.statTime.toUpperCase(),
       value: keyAttempt ? formatTime(keyAttempt.durationSec) : '00:00',
     },
     {
-      label: 'ESTUS',
+      label: s.statEstus.toUpperCase(),
       value: keyAttempt ? `${keyAttempt.estusLeft}/5` : '0/5',
     },
   ];
@@ -207,7 +213,7 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#c8b48a';
   ctx.font = '700 26px Cinzel, Georgia, serif';
-  ctx.fillText('HISTORIAL DE COMBATE', panelX + 38, panelY + 54);
+  ctx.fillText(s.storyHistoryHeading, panelX + 38, panelY + 54);
 
   for (let i = 0; i < state.attempts.length; i++) {
     const att = state.attempts[i];
@@ -218,7 +224,7 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
     ctx.fillStyle = att.victory ? '#f2cf66' : '#d8cfc0';
     ctx.font = '700 30px Inter, sans-serif';
     ctx.fillText(
-      `${att.victory ? '🏆' : '💀'} Intento ${att.attemptNumber}`,
+      `${att.victory ? '🏆' : '💀'} ${s.storyAttemptLabel(att.attemptNumber)}`,
       panelX + 38,
       ry + 36
     );
@@ -258,7 +264,7 @@ export async function generateStoryCardBlob(state: DailyState): Promise<Blob> {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#c8b48a';
   ctx.font = '600 30px Inter, sans-serif';
-  ctx.fillText('¿Puedes vencer al jefe de hoy?', width / 2, footerY);
+  ctx.fillText(s.storyFooterCta, width / 2, footerY);
 
   const urlPillW = 760;
   const urlPillH = 68;

@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>SoulsLikeLe — Jefe Diario</title>
+    <title>SoulsLikeLe — Daily Boss</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -41,7 +41,7 @@
             <div class="estus-slot" id="estus-slot">
               <div class="estus-icon"></div>
               <div class="estus-meta">
-                <span class="estus-name">Frasco de Estus</span>
+                <span class="estus-name" data-i18n="estusFlask">Estus Flask</span>
                 <span id="estus-count" class="estus-count">5 / 5</span>
               </div>
               <kbd>I</kbd>
@@ -49,14 +49,14 @@
           </div>
         </div>
 
-        <!-- Top-right: SoulsLe daily status -->
+        <!-- Top-right: SoulsLikeLe daily status -->
         <div class="daily-hud">
           <div class="daily-title">
             <span id="hud-day-label">SoulsLikeLe #1</span>
             <span id="hud-timer" class="hud-timer">00:00</span>
           </div>
           <div id="hud-attempts" class="attempt-pips"></div>
-          <div class="hud-hint" id="hud-lockon-hint">O: Fijar objetivo · Esc: Pausa</div>
+          <div class="hud-hint" id="hud-lockon-hint" data-i18n="lockOnHint">O: Lock-on · Esc: Pause</div>
         </div>
 
         <!-- Bottom: Boss HP bar(s) — dynamically supports 1 or 2 stacked bars for duo fights -->
@@ -64,13 +64,13 @@
 
         <!-- Subtle bottom-left controls reminder -->
         <div class="controls-strip">
-          <span><kbd>WASD</kbd> Mover</span>
-          <span><kbd>J</kbd> Ligero</span>
-          <span><kbd>U</kbd> Pesado</span>
-          <span><kbd>K</kbd> Rodar</span>
-          <span><kbd>I</kbd> Estus</span>
-          <span><kbd>L</kbd> Escudo</span>
-          <span><kbd>O</kbd> Fijar</span>
+          <span><kbd>WASD</kbd> <em data-i18n="ctrlMove">Move</em></span>
+          <span><kbd>J</kbd> <em data-i18n="ctrlLight">Light</em></span>
+          <span><kbd>U</kbd> <em data-i18n="ctrlHeavy">Heavy</em></span>
+          <span><kbd>K</kbd> <em data-i18n="ctrlRoll">Roll</em></span>
+          <span><kbd>I</kbd> <em data-i18n="ctrlEstus">Estus</em></span>
+          <span><kbd>L</kbd> <em data-i18n="ctrlBlock">Shield</em></span>
+          <span><kbd>O</kbd> <em data-i18n="ctrlLock">Lock-on</em></span>
         </div>
 
         <!-- Translucent Mobile Touch Gamepad (auto-shown on touch devices) -->
@@ -85,7 +85,7 @@
 
           <!-- Top-right quick utility pills for mobile -->
           <div class="touch-top-pills">
-            <button id="tbtn-lock" class="touch-btn touch-pill" type="button">FIJAR</button>
+            <button id="tbtn-lock" class="touch-btn touch-pill" type="button" data-i18n="touchLock">LOCK</button>
             <button id="tbtn-pause" class="touch-btn touch-pill" type="button">❚❚</button>
           </div>
 
@@ -93,23 +93,23 @@
           <div class="touch-right">
             <button id="tbtn-estus" class="touch-btn touch-estus" type="button">
               <span class="tbtn-icon">🍾</span>
-              <span class="tbtn-label">ESTUS</span>
+              <span class="tbtn-label" data-i18n="touchEstus">ESTUS</span>
             </button>
             <button id="tbtn-heavy" class="touch-btn touch-heavy" type="button">
               <span class="tbtn-icon">⚔</span>
-              <span class="tbtn-label">PESADO</span>
+              <span class="tbtn-label" data-i18n="touchHeavy">HEAVY</span>
             </button>
             <button id="tbtn-block" class="touch-btn touch-block" type="button">
               <span class="tbtn-icon">🛡</span>
-              <span class="tbtn-label">ESCUDO</span>
+              <span class="tbtn-label" data-i18n="touchBlock">SHIELD</span>
             </button>
             <button id="tbtn-light" class="touch-btn touch-light" type="button">
               <span class="tbtn-icon">🗡</span>
-              <span class="tbtn-label">ATAQUE</span>
+              <span class="tbtn-label" data-i18n="touchLight">ATTACK</span>
             </button>
             <button id="tbtn-roll" class="touch-btn touch-roll" type="button">
               <span class="tbtn-icon">↻</span>
-              <span class="tbtn-label">RODAR</span>
+              <span class="tbtn-label" data-i18n="touchRoll">ROLL</span>
             </button>
           </div>
         </div>
@@ -118,7 +118,7 @@
       <!-- Dramatic Banner (YOU DIED / VICTORY ACHIEVED) -->
       <div id="banner-overlay" class="banner-overlay hidden">
         <div class="banner-strip">
-          <h1 id="banner-title" class="banner-title">HAS MUERTO</h1>
+          <h1 id="banner-title" class="banner-title">YOU DIED</h1>
           <p id="banner-subtitle" class="banner-subtitle"></p>
           <div id="banner-actions" class="banner-actions"></div>
         </div>
@@ -127,55 +127,64 @@
       <!-- Start / Pause Modal -->
       <div id="start-modal" class="modal-backdrop">
         <div class="modal-card">
-          <div class="modal-eyebrow" id="start-day-badge">SOULSLIKELE #1 · RETO DIARIO</div>
-          <h1 class="modal-title" id="start-boss-title">JEFE DEL DÍA</h1>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn active" data-lang="en" type="button">EN</button>
+            <button class="lang-btn" data-lang="es" type="button">ES</button>
+          </div>
+          <div class="modal-eyebrow" id="start-day-badge">SOULSLIKELE #1 · DAILY BOSS</div>
+          <h1 class="modal-title" id="start-boss-title">DAILY BOSS</h1>
           <p class="modal-desc" id="start-boss-desc">
-            Tienes <strong id="start-max-attempts">5</strong> intentos hoy para derrotar al jefe diario.
-            Aprende sus patrones, gestiona tu estamina y comparte tu resultado.
+            <span data-i18n="startDescPrefix">You have</span>
+            <strong id="start-max-attempts">5</strong>
+            <span data-i18n="startDescSuffix">attempts today to defeat the daily boss. Learn its patterns, manage your stamina, and share your result.</span>
           </p>
 
           <div id="start-history" class="history-list hidden"></div>
 
           <div class="controls-grid">
-            <div class="ctrl-item"><kbd>W A S D</kbd><span>Movimiento</span></div>
-            <div class="ctrl-item"><kbd>Shift</kbd><span>Esprintar</span></div>
-            <div class="ctrl-item"><kbd>J</kbd><span>Ataque ligero</span></div>
-            <div class="ctrl-item"><kbd>U</kbd><span>Ataque pesado</span></div>
-            <div class="ctrl-item"><kbd>K</kbd><span>Rodar (i-frames)</span></div>
-            <div class="ctrl-item"><kbd>I</kbd><span>Beber Estus</span></div>
-            <div class="ctrl-item"><kbd>L</kbd><span>Bloquear escudo</span></div>
-            <div class="ctrl-item"><kbd>O</kbd><span>Fijar objetivo</span></div>
+            <div class="ctrl-item"><kbd>W A S D</kbd><span data-i18n="ctrlMovement">Movement</span></div>
+            <div class="ctrl-item"><kbd>Shift</kbd><span data-i18n="ctrlSprint">Sprint</span></div>
+            <div class="ctrl-item"><kbd>J</kbd><span data-i18n="ctrlLightFull">Light Attack</span></div>
+            <div class="ctrl-item"><kbd>U</kbd><span data-i18n="ctrlHeavyFull">Heavy Attack</span></div>
+            <div class="ctrl-item"><kbd>K</kbd><span data-i18n="ctrlRollFull">Roll (i-frames)</span></div>
+            <div class="ctrl-item"><kbd>I</kbd><span data-i18n="ctrlEstusFull">Drink Estus</span></div>
+            <div class="ctrl-item"><kbd>L</kbd><span data-i18n="ctrlBlockFull">Shield Block</span></div>
+            <div class="ctrl-item"><kbd>O</kbd><span data-i18n="ctrlLockFull">Lock-on Target</span></div>
           </div>
 
           <div class="touch-legend">
-            <span><strong>Joystick izq.</strong> Mover y esprintar</span>
-            <span><strong>Botones der.</strong> Rodar · Atacar · Escudo · Estus</span>
+            <span><strong data-i18n="touchLegendMoveLabel">Left Joystick</strong> <span data-i18n="touchLegendMoveDesc">Move &amp; sprint</span></span>
+            <span><strong data-i18n="touchLegendActLabel">Right Buttons</strong> <span data-i18n="touchLegendActDesc">Roll · Attack · Shield · Estus</span></span>
           </div>
 
           <div class="modal-actions">
-            <button id="btn-start" class="btn-primary">ENTRAR A LA NIEBLA</button>
-            <button id="btn-toggle-touch" class="btn-secondary" type="button">Mando táctil: OFF</button>
-            <button id="btn-view-results" class="btn-secondary hidden">VER RESULTADO DEL DÍA</button>
+            <button id="btn-start" class="btn-primary">ENTER THE FOG</button>
+            <button id="btn-toggle-touch" class="btn-secondary" type="button">Touch Controls: OFF</button>
+            <button id="btn-view-results" class="btn-secondary hidden">VIEW TODAY'S RESULT</button>
           </div>
         </div>
       </div>
 
-      <!-- SoulsLe Summary / Share Modal -->
+      <!-- SoulsLikeLe Summary / Share Modal -->
       <div id="result-modal" class="modal-backdrop hidden">
         <div class="modal-card result-card">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button class="lang-btn active" data-lang="en" type="button">EN</button>
+            <button class="lang-btn" data-lang="es" type="button">ES</button>
+          </div>
           <div class="modal-eyebrow" id="result-eyebrow">SOULSLIKELE #1</div>
-          <h2 id="result-title" class="modal-title">VICTORIA LOGRADA</h2>
-          <div id="result-nohit-chip" class="nohit-chip hidden">✦ NO-HIT · SIN RECIBIR DAÑO ✦</div>
+          <h2 id="result-title" class="modal-title">VICTORY ACHIEVED</h2>
+          <div id="result-nohit-chip" class="nohit-chip hidden" data-i18n="noHitChip">✦ NO-HIT · NO DAMAGE TAKEN ✦</div>
           <div id="result-stats" class="result-stats"></div>
           <pre id="result-grid" class="result-grid"></pre>
           <p id="next-boss-countdown" class="next-boss-countdown"></p>
           <div class="modal-actions share-actions">
-            <button id="btn-share-native" class="btn-primary">COMPARTIR RESULTADO</button>
+            <button id="btn-share-native" class="btn-primary" data-i18n="btnShareNative">SHARE RESULT</button>
             <div class="social-share-row">
-              <button id="btn-share-ig" class="btn-secondary btn-social btn-social-ig" type="button">Historia IG</button>
-              <button id="btn-share-x" class="btn-secondary btn-social" type="button">X / Twitter</button>
-              <button id="btn-share-wa" class="btn-secondary btn-social" type="button">WhatsApp</button>
-              <button id="btn-copy-result" class="btn-secondary btn-social" type="button">Copiar texto</button>
+              <button id="btn-share-ig" class="btn-secondary btn-social btn-social-ig" type="button" data-i18n="btnShareIg">IG Story</button>
+              <button id="btn-share-x" class="btn-secondary btn-social" type="button" data-i18n="btnShareX">X / Twitter</button>
+              <button id="btn-share-wa" class="btn-secondary btn-social" type="button" data-i18n="btnShareWa">WhatsApp</button>
+              <button id="btn-copy-result" class="btn-secondary btn-social" type="button" data-i18n="btnCopyText">Copy text</button>
             </div>
           </div>
           <p id="copy-feedback" class="copy-feedback"></p>

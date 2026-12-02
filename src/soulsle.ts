@@ -1,4 +1,5 @@
 import { BOSS_ROSTER, getBossMeta } from './bosses/registry';
+import { getBossLocale, t } from './i18n';
 import type { AttemptRecord, BossId, DailyState } from './types';
 
 const STORAGE_PREFIX = 'soulsle_daily_v3';
@@ -179,6 +180,8 @@ function buildProgressBar(percent: number): string {
 }
 
 export function buildShareText(state: DailyState): string {
+  const s = t();
+  const bossName = getBossLocale(state.bossId).name;
   const totalAttempts = state.attempts.length;
   const bestDamage = state.attempts.reduce(
     (max, a) => Math.max(max, a.bossDamagePercent),
@@ -190,14 +193,14 @@ export function buildShareText(state: DailyState): string {
   const isNoHitWin = Boolean(state.won && keyAttempt?.noHit);
 
   const headline = isNoHitWin
-    ? '✨ ¡NO-HIT! ¡He vencido sin recibir daño al jefe del día en SoulsLikeLe!'
+    ? s.shareWinNoHit
     : state.won
-      ? '⚔️ ¡He vencido al jefe del día en SoulsLikeLe!'
-      : '💀 He caído ante el jefe del día en SoulsLikeLe...';
+      ? s.shareWin
+      : s.shareLoss;
 
   const summaryHeader = state.won
-    ? `SoulsLikeLe #${state.dayNumber} — ${state.bossName} (${totalAttempts}/${state.maxAttempts} intentos)`
-    : `SoulsLikeLe #${state.dayNumber} — ${state.bossName} (X/${state.maxAttempts} intentos · Mejor: ${bestDamage}%)`;
+    ? `SoulsLikeLe #${state.dayNumber} — ${bossName} (${s.shareAttemptsWon(totalAttempts, state.maxAttempts)})`
+    : `SoulsLikeLe #${state.dayNumber} — ${bossName} (${s.shareAttemptsLost(state.maxAttempts, bestDamage)})`;
 
   const lines: string[] = [headline, summaryHeader, ''];
 

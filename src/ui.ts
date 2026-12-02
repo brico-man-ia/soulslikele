@@ -1,4 +1,4 @@
-import { getBossMeta } from './bosses/registry';
+import { getBossBarName, getBossLocale, getLang, type Lang, t } from './i18n';
 import { formatTime, getTimeUntilNextDay } from './soulsle';
 import type { BossHealthBar, DailyState } from './types';
 
@@ -6,6 +6,7 @@ export interface UICallbacks {
   onStart: () => void;
   onRetry: () => void;
   onToggleTouch: () => void;
+  onChangeLang: (lang: Lang) => void;
   onShareNative: () => void;
   onShareInstagramStory: () => void;
   onShareX: () => void;
@@ -99,6 +100,7 @@ export class GameUI {
   >();
   private lastBossBarsKey = '';
   private lastPipsKey = '';
+  private touchEnabled = false;
 
   constructor(callbacks: UICallbacks) {
     this.callbacks = callbacks;
@@ -152,6 +154,41 @@ export class GameUI {
     this.btnShareX.addEventListener('click', () => this.callbacks.onShareX());
     this.btnShareWa.addEventListener('click', () => this.callbacks.onShareWhatsApp());
     this.btnCopyResult.addEventListener('click', () => this.callbacks.onCopyResult());
+
+    document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.lang === 'es' ? 'es' : 'en';
+        if (lang !== getLang()) {
+          this.callbacks.onChangeLang(lang);
+        }
+      });
+    });
+
+    this.applyLanguage();
+  }
+
+  public applyLanguage(): void {
+    const lang = getLang();
+    const s = t(lang);
+
+    document.documentElement.lang = lang;
+    document.title = s.pageTitle;
+
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+      const key = el.dataset.i18n as keyof typeof s | undefined;
+      if (!key) return;
+      const val = s[key];
+      if (typeof val === 'string') {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.lang-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    this.btnViewResults.textContent = s.btnViewResults;
+    this.setTouchMode(this.touchEnabled);
   }
 
   public updateHUD(data: HUDUpdateData): void {
@@ -233,7 +270,10 @@ export class GameUI {
       entry.fillEl.style.width = pct;
       entry.trailEl.style.width = pct;
       const enraged = Boolean(bar.enraged);
-      entry.nameEl.textContent = enraged ? `${bar.name} · Furia` : bar.name;
+      const localizedName = getBossBarName(bar.id, bar.name);
+      entry.nameEl.textContent = enraged
+        ? `${localizedName} · ${t().enragedSuffix}`
+        : localizedName;
       entry.nameEl.classList.toggle('enraged', enraged);
       entry.fillEl.classList.toggle('enraged', enraged);
     }
@@ -294,7 +334,9 @@ export class GameUI {
   }
 
   public setTouchMode(enabled: boolean): void {
-    this.btnToggleTouch.textContent = enabled ? 'Mando táctil: ON' : 'Mando táctil: OFF';
+    this.touchEnabled = enabled;
+    const s = t();
+    this.btnToggleTouch.textContent = enabled ? s.touchToggleOn : s.touchToggleOff;
   }
 
   public updateLockOnReticle(visible: boolean, screenX: number, screenY: number): void {
@@ -312,22 +354,23 @@ export class GameUI {
     this.hud.classList.add('hidden');
     this.startModal.classList.remove('hidden');
 
-    const meta = getBossMeta(daily.bossId);
-    this.startDayBadge.textContent = `SOULSLIKELE #${daily.dayNumber} · ${meta.subtitle.toUpperCase()}`;
-    this.startBossTitle.textContent = daily.bossName.toUpperCase();
+    const s = t();
+    const bossLoc = getBossLocale(daily.bossId);
+    this.startDayBadge.textContent = `SOULSLIKELE #${daily.dayNumber} · ${bossLoc.subtitle.toUpperCase()}`;
+    this.startBossTitle.textContent = bossLoc.name.toUpperCase();
     this.startMaxAttempts.textContent = String(daily.maxAttempts);
 
     if (isPause) {
-      this.btnStart.textContent = 'CONTINUAR';
+      this.btnStart.textContent = s.btnContinue;
       this.btnStart.disabled = false;
     } else if (daily.completed) {
-      this.btnStart.textContent = 'RETO COMPLETADO';
+      this.btnStart.textContent = s.btnDailyDone;
       this.btnStart.disabled = true;
     } else if (daily.attempts.length === 0) {
-      this.btnStart.textContent = 'ENTRAR A LA NIEBLA';
+      this.btnStart.textContent = s.btnEnterFog;
       this.btnStart.disabled = false;
     } else {
-      this.btnStart.textContent = `SIGUIENTE INTENTO (${daily.attempts.length + 1}/${daily.maxAttempts})`;
+      this.btnStart.textContent = s.btnNextAttempt(daily.attempts.length + 1, daily.maxAttempts);
       this.btnStart.disabled = false;
     }
 
@@ -342,12 +385,13 @@ export class GameUI {
       return;
     }
 
+    const s = t();
     this.startHistory.classList.remove('hidden');
     this.startHistory.innerHTML = '';
 
     const heading = document.createElement('div');
     heading.className = 'history-heading';
-    heading.textContent = 'Intentos de hoy';
+    heading.textContent = s.historyHeading;
     this.startHistory.appendChild(heading);
 
     for (const attempt of daily.attempts) {
@@ -356,11 +400,11 @@ export class GameUI {
 
       const label = document.createElement('span');
       label.className = 'history-attempt';
-      label.textContent = `${attempt.victory ? '🏆' : '💀'} Intento ${attempt.attemptNumber}`;
+      label.textContent = `${attempt.victory ? '🏆' : '💀'} ${s.historyAttempt(attempt.attemptNumber)}`;
 
       const dmg = document.createElement('span');
       dmg.className = 'history-dmg';
-      dmg.textContent = `${attempt.bossDamagePercent}% daño`;
+      dmg.textContent = s.historyDmg(attempt.bossDamagePercent);
 
       const meta = document.createElement('span');
       meta.className = 'history-meta';
@@ -382,15 +426,16 @@ export class GameUI {
     subtitle: string,
     canRetry: boolean,
   ): void {
+    const s = t();
     this.bannerOverlay.classList.remove('hidden', 'banner-died', 'banner-victory', 'banner-failed');
     this.bannerOverlay.classList.add(`banner-${type}`);
 
     if (type === 'victory') {
-      this.bannerTitle.textContent = 'VICTORIA LOGRADA';
+      this.bannerTitle.textContent = s.bannerVictory;
     } else if (type === 'failed') {
-      this.bannerTitle.textContent = 'SIN INTENTOS';
+      this.bannerTitle.textContent = s.bannerFailed;
     } else {
-      this.bannerTitle.textContent = 'HAS MUERTO';
+      this.bannerTitle.textContent = s.bannerDied;
     }
 
     this.bannerSubtitle.textContent = subtitle;
@@ -400,10 +445,10 @@ export class GameUI {
     actionBtn.className = 'btn-primary';
 
     if (canRetry) {
-      actionBtn.textContent = 'REINTENTAR (Enter)';
+      actionBtn.textContent = s.bannerRetry;
       actionBtn.addEventListener('click', () => this.callbacks.onRetry());
     } else {
-      actionBtn.textContent = 'VER RESULTADO SOULSLIKELE';
+      actionBtn.textContent = s.bannerViewResult;
       actionBtn.addEventListener('click', () => this.callbacks.onOpenResults());
     }
 
@@ -422,8 +467,9 @@ export class GameUI {
     this.hud.classList.add('hidden');
     this.resultModal.classList.remove('hidden');
 
+    const s = t();
     this.resultEyebrow.textContent = `SOULSLIKELE #${daily.dayNumber} · ${daily.dateKey}`;
-    this.resultTitle.textContent = daily.won ? 'VICTORIA LOGRADA' : 'CAÍDO EN EL REFUGIO';
+    this.resultTitle.textContent = daily.won ? s.resultVictoryTitle : s.resultDefeatTitle;
     this.resultTitle.classList.toggle('title-victory', daily.won);
     this.resultTitle.classList.toggle('title-defeat', !daily.won);
 
@@ -440,14 +486,14 @@ export class GameUI {
     this.resultStats.innerHTML = '';
     const stats = [
       {
-        label: 'Intentos',
+        label: s.statAttempts,
         value: daily.won
           ? `${daily.attempts.length}/${daily.maxAttempts}`
           : `X/${daily.maxAttempts}`,
       },
-      { label: 'Mejor daño', value: `${bestDamage}%` },
-      { label: 'Tiempo', value: keyAttempt ? formatTime(keyAttempt.durationSec) : '00:00' },
-      { label: 'Estus', value: keyAttempt ? `${keyAttempt.estusLeft}/5` : '0/5' },
+      { label: s.statBestDmg, value: `${bestDamage}%` },
+      { label: s.statTime, value: keyAttempt ? formatTime(keyAttempt.durationSec) : '00:00' },
+      { label: s.statEstus, value: keyAttempt ? `${keyAttempt.estusLeft}/5` : '0/5' },
     ];
 
     for (const stat of stats) {
@@ -471,7 +517,7 @@ export class GameUI {
 
     this.stopCountdown();
     const updateCountdown = () => {
-      this.nextBossCountdown.textContent = `Próximo jefe diario en ${getTimeUntilNextDay()}`;
+      this.nextBossCountdown.textContent = t().nextBossIn(getTimeUntilNextDay());
     };
     updateCountdown();
     this.countdownTimer = window.setInterval(updateCountdown, 1000);
