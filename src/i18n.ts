@@ -188,6 +188,7 @@ const STRINGS = {
     storyHistoryHeading: 'COMBAT LOG',
     storyAttemptLabel: (n: number) => `Attempt ${n}`,
     storyFooterCta: "Can you defeat today's boss?",
+    creatorBridge: 'Built by Brico-Man-IA — explore more experiments →',
   },
   es: {
     pageTitle: 'SoulsLikeLe — Jefe Diario',
@@ -284,6 +285,7 @@ const STRINGS = {
     storyHistoryHeading: 'HISTORIAL DE COMBATE',
     storyAttemptLabel: (n: number) => `Intento ${n}`,
     storyFooterCta: '¿Puedes vencer al jefe de hoy?',
+    creatorBridge: 'Hecho por Brico-Man-IA — ver más experimentos →',
   },
 } as const;
 
